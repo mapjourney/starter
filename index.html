@@ -22,8 +22,19 @@ button{font:inherit;color:inherit;background:none;border:1px solid #3a4d73;borde
 #langs button{flex:1;font-size:13px;padding:0}
 #langs .on{border-color:var(--g);color:var(--g)}
 #body{text-align:start}
-.audio{border:1px solid var(--g);border-radius:12px;padding:12px}
-audio{width:100%}
+.audio{direction:ltr;background:#1a2a4d;border:1px solid #34486f;border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.audio.off{opacity:.45;pointer-events:none}
+.audio button{border:0;padding:0;display:flex;align-items:center;justify-content:center}
+.top{display:flex;justify-content:space-between;align-items:center}
+.mic{width:56px;height:56px;border-radius:50%;border:3px solid #34486f;display:flex;align-items:center;justify-content:center;color:var(--g)}
+.audio #rate{border:1px solid #4a5f8a;border-radius:22px;width:56px}
+#wave{display:flex;align-items:center;justify-content:space-between;height:60px;cursor:pointer}
+#wave i{width:3px;border-radius:2px;background:#4a5f8a}
+#wave i.p{background:var(--g)}
+.time{display:flex;justify-content:space-between;font-size:13px;color:#b8c4de}
+.ctl{display:flex;justify-content:center;align-items:center;gap:34px}
+.audio .skip{width:52px;height:52px}
+.audio #play{width:76px;height:76px;border-radius:50%;background:#fff;color:var(--n);border:7px solid #34486f}
 </style>
 </head>
 <body>
@@ -40,7 +51,13 @@ audio{width:100%}
 <main id="intro" hidden>
 <h2 class="g" data-t="intro"></h2>
 <div id="body"></div>
-<div class="audio"><div data-t="listen"></div><audio id="au" controls preload="metadata"></audio><div id="soon" data-t="soon" hidden></div></div>
+<div class="audio off" id="player">
+<div class="top"><div class="mic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></div><button id="rate">1x</button></div>
+<div id="wave"></div>
+<div class="time"><span id="cur">00:00</span><span id="dur">00:00</span></div>
+<div class="ctl"><button class="skip" id="rw" aria-label="-15"><svg width="46" height="46" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><g><path d="M13 8a14 14 0 1 0 7-2"/><path d="M24 2l-5 4 5 4"/></g><text x="20" y="25" font-size="12" text-anchor="middle" fill="currentColor" stroke="none">15</text></svg></button><button id="play" aria-label="play"></button><button class="skip" id="fw" aria-label="+15"><svg width="46" height="46" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><g transform="matrix(-1 0 0 1 40 0)"><path d="M13 8a14 14 0 1 0 7-2"/><path d="M24 2l-5 4 5 4"/></g><text x="20" y="25" font-size="12" text-anchor="middle" fill="currentColor" stroke="none">15</text></svg></button></div>
+<audio id="au" preload="metadata"></audio>
+</div>
 <button id="back" data-t="back"></button>
 </main>
 <script>
@@ -55,15 +72,29 @@ const $=id=>document.getElementById(id);
 let lang="fa";
 try{const s=localStorage.getItem("sp-lang");if(T[s])lang=s}catch(e){}
 for(let i=0;i<8;i++)$("blocks").innerHTML+=`<i style="height:${28+i*15}px${i?"":";background:var(--g)"}"></i>`;
+const au=$("au"),key=()=>"sp-pos-"+lang;
+const icon=p=>`<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="${p?"M6 5h4v14H6zM14 5h4v14h-4z":"M8 5l11 7-11 7z"}"/></svg>`;
+for(let i=0;i<48;i++)$("wave").innerHTML+=`<i style="height:${12+(i*37%11)*4}px"></i>`;
+const mm=x=>isFinite(x)?String(x/60|0).padStart(2,"0")+":"+String(x%60|0).padStart(2,"0"):"00:00";
+function paint(){const r=au.currentTime/au.duration||0;$("cur").textContent=mm(au.currentTime);$("dur").textContent=mm(au.duration);
+[...$("wave").children].forEach((b,i)=>b.classList.toggle("p",i/48<r));$("play").innerHTML=icon(!au.paused)}
+au.onloadedmetadata=()=>{$("player").classList.remove("off");try{au.currentTime=+localStorage.getItem(key())||0}catch(e){}au.playbackRate=parseFloat($("rate").textContent);paint()};
+au.onerror=()=>$("player").classList.add("off");
+au.ontimeupdate=()=>{if(au.currentTime)try{localStorage.setItem(key(),au.ended?0:au.currentTime)}catch(e){}paint()};
+au.onplay=au.onpause=au.ondurationchange=paint;
+$("play").onclick=()=>au.paused?au.play():au.pause();
+$("rw").onclick=()=>au.currentTime=Math.max(0,au.currentTime-15);
+$("fw").onclick=()=>au.currentTime=Math.min(au.duration||0,au.currentTime+15);
+$("rate").onclick=()=>{const n={1:1.25,1.25:1.5,1.5:2,2:1}[au.playbackRate]||1;au.playbackRate=n;$("rate").textContent=n+"x"};
+$("wave").onclick=e=>{const r=$("wave").getBoundingClientRect();if(au.duration)au.currentTime=(e.clientX-r.left)/r.width*au.duration};
 function show(){
 const t=T[lang],d=document.documentElement;
 d.lang=lang;$("bism").hidden=lang=="en";d.dir=lang=="en"||lang=="tr"?"ltr":"rtl";
 document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);
 $("body").innerHTML=(t.body||[t.soon]).map(p=>`<p>${p}</p>`).join("");
-$("au").hidden=false;$("soon").hidden=true;$("au").src=`intro-${lang}.mp3`;
+$("player").classList.add("off");$("au").src=`intro-${lang}.mp3`;paint();
 $("langs").innerHTML=Object.keys(T).map(k=>`<button data-l="${k}" class="${k==lang?"on":""}">${T[k].l}</button>`).join("");
 }
-$("au").onerror=()=>{$("au").hidden=true;$("soon").hidden=false};
 $("langs").onclick=e=>{const k=e.target.dataset.l;if(k){lang=k;try{localStorage.setItem("sp-lang",k)}catch(x){}show()}};
 const page=intro=>{$("cover").hidden=intro;$("intro").hidden=!intro;$("au").pause();scrollTo(0,0)};
 $("start").onclick=()=>page(true);
