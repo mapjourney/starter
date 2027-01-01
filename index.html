@@ -45,6 +45,9 @@ button{font:inherit;color:inherit;background:none;border:1px solid #3a4d73;borde
 .code::placeholder{color:#86d19c}
 #login .link{border:0;color:var(--g)}
 #msg{color:#ffd27d;text-align:center;margin:0}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#1d2e52;border-radius:12px;padding:6px 14px;font-weight:700;text-align:start}
+.item button{background:var(--g);color:var(--n);border:0;min-width:72px;font-weight:900}
+.item span{min-width:72px;text-align:center}
 </style>
 </head>
 <body>
@@ -83,7 +86,15 @@ button{font:inherit;color:inherit;background:none;border:1px solid #3a4d73;borde
 <div class="ctl"><button class="skip" id="rw" aria-label="-15"><svg width="46" height="46" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><g><path d="M13 8a14 14 0 1 0 7-2"/><path d="M24 2l-5 4 5 4"/></g><text x="20" y="25" font-size="12" text-anchor="middle" fill="currentColor" stroke="none">15</text></svg></button><button id="play" aria-label="play"></button><button class="skip" id="fw" aria-label="+15"><svg width="46" height="46" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><g transform="matrix(-1 0 0 1 40 0)"><path d="M13 8a14 14 0 1 0 7-2"/><path d="M24 2l-5 4 5 4"/></g><text x="20" y="25" font-size="12" text-anchor="middle" fill="currentColor" stroke="none">15</text></svg></button></div>
 <audio id="au" preload="metadata"></audio>
 </div>
+<button class="main" id="tolist"></button>
 <button id="back" data-t="back"></button>
+</main>
+<main id="list" hidden>
+<h2 class="g" id="ltitle"></h2>
+<p id="lnote"></p>
+<div id="items" style="display:flex;flex-direction:column;gap:10px"></div>
+<button id="bk2" data-t="back"></button>
+<button id="out"></button>
 </main>
 <script>
 const T={
@@ -120,8 +131,8 @@ $("body").innerHTML=(t.body||[t.soon]).map(p=>`<p>${p}</p>`).join("");
 $("player").classList.add("off");$("au").src=`intro-${lang}.mp3`;paint();
 $("langs").innerHTML=Object.keys(T).map(k=>`<button data-l="${k}" class="${k==lang?"on":""}">${T[k].l}</button>`).join("");
 }
-$("langs").onclick=e=>{const k=e.target.dataset.l;if(k){lang=k;try{localStorage.setItem("sp-lang",k)}catch(x){}show();render()}};
-const page=id=>{["cover","login","intro"].forEach(x=>$(x).hidden=x!==id);$("au").pause();scrollTo(0,0)};
+$("langs").onclick=e=>{const k=e.target.dataset.l;if(k){lang=k;try{localStorage.setItem("sp-lang",k)}catch(x){}show();render();list()}};
+const page=id=>{["cover","login","intro","list"].forEach(x=>$(x).hidden=x!==id);$("au").pause();scrollTo(0,0)};
 $("start").onclick=()=>{if(store.get("sp_user"))return page("intro");render();page("login")};
 $("lback").onclick=()=>page("cover");
 $("back").onclick=()=>page("cover");
@@ -159,10 +170,22 @@ $('go').onclick=()=>{
   else if(mode==='reset')a.pass=p;
   store.set('sp_acc_'+u,JSON.stringify(a));
   store.set('sp_user',$('save').checked?u:'');
-  $('pass').value='';page('intro');
+  store.set('sp_has','1');$('pass').value=$('rec').value='';if(!$('save').checked)$('user').value='';mode='in';page('intro');
 };
+const F={"fa": ["فهرست آموزش‌ها", "با ارسال تکلیف هر آموزش، آموزش بعدی باز می‌شود.", "پرزنت", "جمع‌بندی", "آموزش اول", "آموزش دوم", "آموزش سوم", "آموزش چهارم", "آموزش پنجم", "آموزش ششم", "آموزش هفتم", "ورود", "به‌زودی اضافه خواهد شد"], "tr": ["Eğitim listesi", "Her eğitimin ödevini gönderince sonraki açılır.", "Sunum", "Özet", "Birinci Eğitim", "İkinci Eğitim", "Üçüncü Eğitim", "Dördüncü Eğitim", "Beşinci Eğitim", "Altıncı Eğitim", "Yedinci Eğitim", "Aç", "Yakında eklenecek"], "ar": ["فهرس التدريبات", "عند إرسال واجب كل تدريب يُفتح التدريب التالي.", "العرض التقديمي", "الخلاصة", "التدريب الأول", "التدريب الثاني", "التدريب الثالث", "التدريب الرابع", "التدريب الخامس", "التدريب السادس", "التدريب السابع", "دخول", "ستتم الإضافة قريباً"], "ku": ["پێڕستی فێرکارییەکان", "بە ناردنی ئەرکی هەر فێرکارییەک، فێرکاریی دواتر دەکرێتەوە.", "پێشکەشکردن", "پوختە", "فێرکاریی یەکەم", "فێرکاریی دووەم", "فێرکاریی سێیەم", "فێرکاریی چوارەم", "فێرکاریی پێنجەم", "فێرکاریی شەشەم", "فێرکاریی حەوتەم", "بیکەرەوە", "بەم زووانە زیاد دەکرێت"], "en": ["Lessons", "Submit each lesson’s homework to open the next one.", "Presentation", "Summary", "Lesson One", "Lesson Two", "Lesson Three", "Lesson Four", "Lesson Five", "Lesson Six", "Lesson Seven", "Open", "Coming soon"]};
+function list(){const f=F[lang];
+$("ltitle").textContent=$("tolist").textContent=f[0];$("lnote").textContent=f[1];
+$("items").innerHTML=f.slice(2,11).map((n,i)=>`<div class="item"><div>${n}</div>${i?'<span>🔒</span>':`<button id="open1">${f[11]}</button>`}</div>`).join("");
+$("out").textContent={fa:"خروج",tr:"Çıkış",ar:"خروج",ku:"چوونەدەرەوە",en:"Log out"}[lang];
+$("open1").onclick=e=>e.target.textContent=f[12];}
+$("tolist").onclick=()=>page("list");
+$("bk2").onclick=()=>page("intro");
+$("out").onclick=()=>{store.set("sp_user","");$("user").value="";mode="in";render();page("login")};
+if(store.get("sp_has")||store.get("sp_user"))mode="in";
+$("user").value=store.get("sp_user")||"";
 show();
 render();
+list();
 </script>
 </body>
 </html>
