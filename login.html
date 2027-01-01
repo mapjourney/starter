@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartPack</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#14223f;color:#fff;font-family:Vazirmatn,Tahoma,sans-serif}
+main{max-width:420px;margin:auto;padding:20px 24px;display:flex;flex-direction:column;gap:12px}
+#logo{width:64px;height:60px;object-fit:contain;background:#fafbf5;border-radius:12px;padding:4px;align-self:flex-end;direction:ltr}
+h1{margin:0;font-size:26px}
+input,button,select{font:inherit;font-size:16px;border:0;border-radius:12px;min-height:52px}
+input:not([type=checkbox]),select{width:100%;padding:0 14px;background:#fff;color:#14223f;text-align:center;direction:ltr}
+.code{font-size:24px!important;letter-spacing:8px}
+.code::placeholder{color:#86d19c}
+button{background:#a8e6b0;color:#14223f;font-weight:900;cursor:pointer}
+button.link{background:none;color:#a8e6b0;font-weight:400}
+label{display:flex;flex-direction:column;gap:6px;font-size:15px}
+label.row{flex-direction:row;align-items:center;gap:10px}
+.row input{width:22px;height:22px;accent-color:#86d19c}
+#msg{color:#ffd27d;min-height:24px;text-align:center;margin:0}
+small{color:#b8c4de;text-align:center}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<img id="logo" src="logo.png" alt="SmartNet" onerror="this.hidden=true">
+<select id="lang" aria-label="Language"><option value="fa">فارسی</option><option value="tr">Türkçe</option><option value="ar">العربية</option><option value="ku">کوردی</option><option value="en">English</option></select>
+<h1 data-t="1"></h1>
+<label id="nameBox"><span data-t="2"></span><input id="name" autocomplete="name"></label>
+<label><span data-t="3"></span><input id="user" class="code" inputmode="numeric" maxlength="7" placeholder="●●●●●●●"></label>
+<label><span id="passLabel"></span><input id="pass" class="code" type="password" inputmode="numeric" maxlength="4" placeholder="●●●●"></label>
+<label id="recBox"><span data-t="5"></span><input id="rec" inputmode="numeric"></label>
+<label class="row"><input type="checkbox" id="save" checked><span data-t="7"></span></label>
+<p id="msg" role="alert"></p>
+<button id="go"></button>
+<button class="link" id="toggle"></button>
+<button class="link" id="forgot" data-t="11"></button>
+<small data-t="10"></small>
+</main>
+<script>
+// صفحهٔ بعد از ورود: نام فایل مقدمه را اینجا بنویسید
+const NEXT='intro.html';
+const T={
+fa:['rtl','ورود به اسمارت‌پک','اسم شما','نام کاربری: ۷ رقم آخر موبایل','رمز عبور: ۴ رقم','برای بازیابی: تاریخ یک روز مهم زندگی‌تان','روز / ماه / سال','ذخیره شود','ساخت دفتر من','دفتر دارم، ورود','این ورود به معنی عضویت یا خرید نیست.','رمز را فراموش کرده‌ام','رمز جدید: ۴ رقم','ثبت رمز جدید','همهٔ خانه‌ها را درست پر کنید.','این نام کاربری قبلاً دفتر دارد.','اطلاعات درست نیست.','ورود'],
+tr:['ltr','SmartPack’e giriş','Adınız','Kullanıcı adı: telefonun son 7 rakamı','Şifre: 4 rakam','Kurtarma için: hayatınızdaki önemli bir günün tarihi','Gün / Ay / Yıl','Bilgilerim hatırlansın','Defterimi oluştur','Defterim var, giriş','Bu giriş, üyelik veya satın alma anlamına gelmez.','Şifremi unuttum','Yeni şifre: 4 rakam','Yeni şifreyi kaydet','Tüm alanları doğru doldurun.','Bu kullanıcı adının zaten bir defteri var.','Bilgiler doğru değil.','Giriş'],
+ar:['rtl','الدخول إلى SmartPack','اسمك','اسم المستخدم: آخر ٧ أرقام من الموبايل','كلمة السر: ٤ أرقام','للاستعادة: تاريخ يوم مهم بحياتك','اليوم / الشهر / السنة','احفظ معلوماتي','أنشئ دفتري','عندي دفتر، دخول','هذا الدخول لا يعني العضوية أو الشراء.','نسيت كلمة السر','كلمة سر جديدة: ٤ أرقام','احفظ كلمة السر الجديدة','املأ كل الخانات بشكل صحيح.','اسم المستخدم هذا عنده دفتر من قبل.','المعلومات غير صحيحة.','دخول'],
+ku:['rtl','چوونەژوورەوە بۆ SmartPack','ناوت','ناوی بەکارهێنەر: دوایین ٧ ژمارەی مۆبایل','وشەی نهێنی: ٤ ژمارە','بۆ گەڕاندنەوە: بەرواری ڕۆژێکی گرنگی ژیانت','ڕۆژ / مانگ / ساڵ','زانیارییەکانم پاشەکەوت بکە','دەفتەرەکەم دروست بکە','دەفتەرم هەیە، چوونەژوورەوە','ئەم چوونەژوورەوەیە بە واتای ئەندامبوون یان کڕین نییە.','وشەی نهێنیم لەبیر کردووە','وشەی نهێنیی نوێ: ٤ ژمارە','وشەی نوێ پاشەکەوت بکە','هەموو خانەکان بە دروستی پڕ بکەرەوە.','ئەم ناوە پێشتر دەفتەری هەیە.','زانیارییەکان دروست نین.','چوونەژوورەوە'],
+en:['ltr','Enter SmartPack','Your name','Username: last 7 digits of your mobile','Password: 4 digits','For recovery: date of an important day in your life','Day / Month / Year','Remember me','Create my notebook','I have a notebook, enter','Entering does not mean joining or buying.','I forgot my password','New password: 4 digits','Save new password','Please fill in all fields correctly.','This username already has a notebook.','The details are not correct.','Enter']};
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
+const digits=s=>s.replace(/[۰-۹٠-٩]/g,d=>d.charCodeAt(0)&15);
+const date=s=>digits(s).split(/\D+/).filter(Boolean).map(Number).join('-');
+let mode='new',t=T.fa;
+function render(){
+  const l=$('lang').value;t=T[l];
+  document.documentElement.lang=l;document.documentElement.dir=t[0];
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t[e.dataset.t]);
+  $('rec').placeholder=t[6];
+  $('passLabel').textContent=t[mode==='reset'?12:4];
+  $('go').textContent=t[{new:8,in:17,reset:13}[mode]];
+  $('toggle').textContent=t[mode==='new'?9:8];
+  $('nameBox').hidden=mode!=='new';
+  $('recBox').hidden=mode==='in';
+  $('forgot').hidden=mode!=='in';
+  $('msg').textContent='';
+  store.set('sp_lang',l);
+}
+$('lang').value=new URLSearchParams(location.search).get('lang')||store.get('sp_lang')||'fa';
+if(!T[$('lang').value])$('lang').value='fa';
+$('user').value=store.get('sp_user')||'';
+if($('user').value)mode='in';
+$('lang').onchange=render;
+$('toggle').onclick=()=>{mode=mode==='new'?'in':'new';render()};
+$('forgot').onclick=()=>{mode='reset';render()};
+$('go').onclick=()=>{
+  const u=digits($('user').value),p=digits($('pass').value),r=date($('rec').value),n=$('name').value.trim();
+  const fail=i=>$('msg').textContent=t[i];
+  if(!/^\d{7}$/.test(u)||!/^\d{4}$/.test(p)||(mode!=='in'&&r.split('-').length!==3)||(mode==='new'&&!n))return fail(14);
+  let a=null;try{a=JSON.parse(store.get('sp_acc_'+u))}catch{}
+  if(mode==='new'){if(a)return fail(15);a={name:n,pass:p,rec:r}}
+  else if(!a||(mode==='in'?a.pass!==p:a.rec!==r))return fail(16);
+  else if(mode==='reset')a.pass=p;
+  store.set('sp_acc_'+u,JSON.stringify(a));
+  store.set('sp_user',$('save').checked?u:'');
+  location.href=NEXT+'?lang='+$('lang').value;
+};
+render();
+</script>
+</body>
+</html>
