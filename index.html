@@ -225,7 +225,7 @@ const TX={"fa": "می‌دانید که امروزه مرز بین کشورها 
 const P={"fa": ["پرزنت", "متن و صدا", "متن پرزنت به‌زودی اضافه می‌شود.", "ویدیوی ۴ ربع نقدینگی", "ویدیوی موج سوم", "برداشت من", "برداشت خود را اینجا بنویسید…", "ویدیو به‌زودی اضافه می‌شود.", "خودکار ذخیره می‌شود"], "tr": ["Sunum", "Metin ve ses", "Sunum metni yakında eklenecek.", "Nakit Akışı Dörtgeni videosu", "Üçüncü Dalga videosu", "Çıkardığım sonuç", "Notunuzu buraya yazın…", "Video yakında eklenecek.", "Otomatik kaydedilir"], "ar": ["العرض التقديمي", "النص والصوت", "سيُضاف نص العرض قريباً.", "فيديو أرباع التدفق النقدي الأربعة", "فيديو الموجة الثالثة", "استنتاجي", "اكتب استنتاجك هنا…", "سيُضاف الفيديو قريباً.", "يُحفظ تلقائياً"], "ku": ["پێشکەشکردن", "دەق و دەنگ", "دەقی پێشکەشکردن بەم زووانە زیاد دەکرێت.", "ڤیدیۆی چوار چارەکی ڕۆیشتنی پارە", "ڤیدیۆی شەپۆلی سێیەم", "تێگەیشتنی من", "تێگەیشتنی خۆت لێرە بنووسە…", "ڤیدیۆکە بەم زووانە زیاد دەکرێت.", "خۆکارانە پاشەکەوت دەبێت"], "en": ["Presentation", "Text and audio", "The presentation text is coming soon.", "Cashflow Quadrant video", "Third Wave video", "My takeaway", "Write your takeaway here…", "Video coming soon.", "Saved automatically"]};
 // شناسهٔ ویدیوی یوتیوب هر زبان: [۴ ربع، موج سوم]
 function player(x){au.pause();sec=x;const a=$("player");
-x=="present"?$("slot").appendChild(a):$("intro").insertBefore(a,$("tolist"));
+x=="intro"?$("intro").insertBefore(a,$("tolist")):$("slot").appendChild(a);
 a.classList.add("off");au.src=`${sec}-${lang}.mp3`;paint();}
 function video(id,q){
 if(!id)return `<div class="soon">${q[7]}</div>`;
