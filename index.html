@@ -72,7 +72,7 @@ textarea{font:inherit;width:100%;min-height:130px;border:0;border-radius:12px;pa
 <label id="nameBox"><span data-l18="2"></span><input id="name" autocomplete="name"></label>
 <label><span data-l18="3"></span><input id="user" class="code" inputmode="numeric" maxlength="7" placeholder="●●●●●●●"></label>
 <label><span id="passLabel"></span><input id="pass" class="code" type="password" inputmode="numeric" maxlength="4" placeholder="●●●●"></label>
-<label id="recBox"><span data-l18="5"></span><input id="rec" inputmode="numeric"></label>
+<label id="recBox"><span data-l18="5"></span><input id="rec" inputmode="numeric" maxlength="10"></label>
 <label class="row"><input type="checkbox" id="save" checked><span data-l18="7"></span></label>
 <p id="msg" role="alert"></p>
 <button class="main" id="go"></button>
@@ -171,7 +171,7 @@ let mode='new',t=T.fa;
 function render(){
   t=LT[lang];
   document.querySelectorAll('[data-l18]').forEach(e=>e.textContent=t[e.dataset.l18]);
-  $('rec').placeholder=t[6];
+  $('rec').placeholder='../../....';
   $('passLabel').textContent=t[mode==='reset'?12:4];
   $('go').textContent=t[{new:8,in:17,reset:13}[mode]];
   $('toggle').textContent=t[mode==='new'?9:8];
@@ -180,6 +180,7 @@ function render(){
   $('forgot').hidden=mode!=='in';
   $('msg').textContent='';
 }
+$('rec').oninput=e=>{const d=digits(e.target.value).replace(/\D/g,'').slice(0,8);e.target.value=[d.slice(0,2),d.slice(2,4),d.slice(4)].filter(Boolean).join('/')};
 $('toggle').onclick=()=>{mode=mode==='new'?'in':'new';render()};
 $('forgot').onclick=()=>{mode='reset';render()};
 $('go').onclick=()=>{
